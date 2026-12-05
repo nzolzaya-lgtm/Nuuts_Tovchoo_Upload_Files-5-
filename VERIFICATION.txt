@@ -1,0 +1,44 @@
+NUUTS TOVCHOO — LEARNING EDITION 3.0
+VERIFIED 5 DECEMBER 2026
+
+Environment: Python 3.12.16, Streamlit 1.50.0, Plotly 6.3.1, pandas 2.3.3.
+Run: python -m unittest discover -s tests -v
+Result: 26 tests passed, 0 failures.
+
+Automated checks
+- All 12 app routes rendered in English and Mongolian without exceptions.
+- All 12 chapter pages rendered the new context section.
+- The homepage action opened the guided journey.
+- All five guided steps worked, including a language change and explicit reading mark.
+- The place map returned to the same guided chapter and step.
+- Six-question completion, question/option mixing, language changes, and mistake practice worked. Correct practice did not change the full-quiz score.
+- An older three-answer attempt remained editable and could be completed.
+- Reading settings survived a language change; focus mode had a working exit.
+- An empty heatmap search showed an explanation.
+- Standalone app.py rendered from an otherwise empty folder, with the 72-question metric.
+- All 72 questions have bilingual options and explanations, unique IDs, valid answers, and section ranges inside their chapter.
+- All 26 profile pictures decode successfully.
+- Section navigation covers 1 through 282 and rejects invalid inputs.
+- Heatmap cells match profile–chapter links.
+- Graph layouts are deterministic and detect family cycles; selections accept known IDs.
+- Progress imports recompute scores, migrate old attempts as partial, and reject invalid or oversized JSON.
+- Restore merging preserves current quiz work and combines reading marks.
+- Shuffling preserves stable question and option identities.
+- Baseline hashes match the 48 original story panels, 36 original questions, people, relationships, places, glossary, sources, image metadata, chapter PDF references, and every embedded image payload from edition 2.2.
+
+Observed desktop browser checks
+- Homepage: readable dark text, pale background, navy buttons, 12 chapters, 26 people, and 72 questions.
+- Start chapter 1 opened guided reading and new context paragraphs.
+- Review marked chapter 1 read and updated progress to 1/12.
+- With browser saving enabled, a full reload restored 1/12 and Continue chapter 2.
+- Clicking Ögedei on the relationship graph opened the correct profile and embedded picture, with a Back to relationships button.
+- The chapter heatmap rendered readable names and the curated-link explanation.
+
+Practical limits
+- Original learning summaries and curated records are not a verbatim full-text edition or exhaustive historical database.
+- Historical depictions, statue photographs, and AI illustrations remain distinguished.
+- The map base and source pages need internet; coordinates and descriptions remain available without the base map.
+- Browser saving depends on storage and app origin. Export JSON for backup and cross-device use.
+- No GitHub commit, push, or Streamlit Cloud deployment was performed. These are files for the user to upload.
+
+app.py SHA-256: 2d39daeb6100b83ca92e1919b816706d0ce0ce8e83ab39308e9c8f26e236c154

@@ -1,0 +1,26 @@
+<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;background:transparent;color:#334155;font:14px/1.5 Arial,sans-serif}label{display:flex;gap:9px;align-items:center;cursor:pointer}input{accent-color:#1e3a5f;width:17px;height:17px}small{display:block;margin-left:26px;color:#475569;font-size:12px}input:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}</style>
+<label><input id="remember" type="checkbox"><span id="label"></span></label><small id="status" role="status"></small>
+<script>
+const KEY='nuuts-tovchoo-learning-v2';let args={},booted=false,enabled=false,lastSaved='',eventNumber=0,session=String(Date.now())+'-'+Math.random();
+const checkbox=document.getElementById('remember'),label=document.getElementById('label'),status=document.getElementById('status');
+const text=(en,mn)=>args.language==='mn'?mn:en;
+function send(type,payload={}){window.parent.postMessage({isStreamlitMessage:true,type:'streamlit:setComponentValue',dataType:'json',value:{type,nonce:session+'-'+(++eventNumber),enabled,...payload}},'*');}
+function height(){window.parent.postMessage({isStreamlitMessage:true,type:'streamlit:setFrameHeight',height:64},'*');}
+function show(message){status.textContent=message;height();}
+function save(){
+ if(!args.ack||!enabled)return;
+ const value=JSON.stringify(args.progress);
+ if(value===lastSaved){show(text('Saved in this browser. Turn off to remove the saved copy.','Энэ хөтөч дээр хадгалсан. Унтраавал хадгалсан хуулбар устна.'));return;}
+ try{localStorage.setItem(KEY,JSON.stringify({enabled:true,progress:args.progress}));lastSaved=value;show(text('Saved in this browser. Turn off to remove the saved copy.','Энэ хөтөч дээр хадгалсан. Унтраавал хадгалсан хуулбар устна.'));send('saved');}
+ catch(e){enabled=false;checkbox.checked=false;show(text('Browser saving is unavailable. Use Export my progress.','Хөтөч дээр хадгалах боломжгүй. Үр дүнгээ файл болгон татаарай.'));send('unavailable');}
+}
+checkbox.addEventListener('change',()=>{enabled=checkbox.checked;if(enabled){lastSaved='';save();}else{try{localStorage.removeItem(KEY);}catch(e){}lastSaved='';show(text('Session only. Saved copy removed; this session is unchanged.','Зөвхөн энэ сессэд. Хадгалсан хуулбарыг устгасан; энэ сессийн ахиц хэвээр.'));}send('toggle');});
+window.addEventListener('message',event=>{
+ if(event.source!==window.parent||event.data?.type!=='streamlit:render')return;
+ args=event.data.args||{};label.textContent=text('Remember my progress in this browser','Миний ахицыг энэ хөтөч дээр хадгалах');
+ if(!booted){booted=true;try{const raw=localStorage.getItem(KEY);if(raw&&raw.length>150000){localStorage.removeItem(KEY);throw new Error('Oversized saved copy');}const stored=raw?JSON.parse(raw):null;enabled=stored?.enabled===true;checkbox.checked=enabled;send('initial',{saved:enabled?stored.progress:null});show(enabled?text('Restoring saved learning…','Хадгалсан ахицыг сэргээж байна…'):text('Session only. Enable on your own device; export a backup for another device.','Зөвхөн энэ сессэд. Өөрийн төхөөрөмж дээр идэвхжүүлж, өөр төхөөрөмжид хэрэглэх нөөц файл татна уу.'));}catch(e){enabled=false;checkbox.checked=false;send('unavailable');show(text('Browser saving is unavailable. Use Export my progress.','Хөтөч дээр хадгалах боломжгүй. Үр дүнгээ файл болгон татаарай.'));}return;}
+ checkbox.checked=enabled;if(enabled)save();else show(text('Session only. Enable on your own device; export a backup for another device.','Зөвхөн энэ сессэд. Өөрийн төхөөрөмж дээр идэвхжүүлж, өөр төхөөрөмжид хэрэглэх нөөц файл татна уу.'));
+});
+window.parent.postMessage({isStreamlitMessage:true,type:'streamlit:componentReady',apiVersion:1},'*');height();
+</script></html>
